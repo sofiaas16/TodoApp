@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Checkbox } from 'expo-checkbox';
-import { FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { FlatList, Image, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
@@ -15,7 +15,7 @@ export default function Index() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => {alert('Clicked!')}}>
-        <Ionicons name="menu" size={24} color={'#333'}/>
+        <Ionicons name="menu" size={34} color={'#fff'}/>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => {}}>
@@ -32,7 +32,12 @@ export default function Index() {
         <View style={styles.todoContainer}>
           <View style={styles.todoInfoContainer}>
             <Checkbox value={item.isDone}/>
-            <Text>{item.task}</Text>
+            <Text 
+              style={[
+                styles.todoText,
+                item.isDone && { textDecorationLine: "line-through" }
+              ]}>
+              {item.task}</Text>
           </View>
           <TouchableOpacity 
             onPress={() => {
@@ -42,6 +47,13 @@ export default function Index() {
           </TouchableOpacity>
         </View>
       )}/>
+
+      <KeyboardAvoidingView style={styles.footer} behavior='padding'>
+        <TextInput placeholder="Add a new task..."/>
+        <TouchableOpacity style={styles.addButton} onPress={() => {}}>
+          <Ionicons name="add" size={24} color={'#333'}/>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -88,5 +100,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     alignItems: 'center',
-  },  
+  },
+  
+  todoText: {
+    fontSize: 16,
+    color: '#333'
+  },
+
+  footer:{
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+
+  newTodoInput: {
+    flex: 1,
+    backgroundColor: '#fff',
+    padding: 16,
+    borderRadius: 10,
+    fontSize: 16,
+    color: '#333',
+  },
+
+  addButton: {
+    backgroundColor: '#98e0f7ff',
+    padding: 8,
+    borderRadius: 10,
+    marginLeft: 20,
+  },
+
 });
