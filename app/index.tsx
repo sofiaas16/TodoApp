@@ -1,7 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Checkbox } from 'expo-checkbox';
-import { FlatList, Image, KeyboardAvoidingView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useState } from 'react';
+import {
+  FlatList,
+  Image,
+  KeyboardAvoidingView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+type ToDoType ={
+  id: number;
+  task: string;
+  isDone: boolean;
+} 
 
 export default function Index() {
   const todoData = [
@@ -11,6 +27,20 @@ export default function Index() {
     { id: 4, task: "Write code", isDone: true },
     { id: 5, task: "Exercise", isDone: false },
   ];
+
+    const [todos, setTodos] = useState<ToDoType[]>(todoData);
+    const [todoText, setTodoText] = useState<string>('');
+    const addTodo = () => {
+      const newTodo = {
+        id: Math.random(),
+        task: todoText,
+        isDone: false,
+      };
+
+      setTodos([...todos, newTodo]);
+      setTodoText('');
+    };
+        
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -23,34 +53,26 @@ export default function Index() {
         </TouchableOpacity>
       </View>
       
-    <View style={styles.searchBar}>
-      <Ionicons name="search" size={24} color={'#333'}/>
-      <TextInput placeholder="Search tasks..." style={styles.searchInput}/>
-    </View>
+      
+      <View style={styles.searchBar}>
+        <Ionicons name="search" size={24} color={'#333'}/>
+        <TextInput placeholder="Search tasks..." style={styles.searchInput}/>
+      </View>
 
-      <FlatList data={todoData} keyExtractor={(item) => item.id.toString()} renderItem={({item}) =>(
-        <View style={styles.todoContainer}>
-          <View style={styles.todoInfoContainer}>
-            <Checkbox value={item.isDone}/>
-            <Text 
-              style={[
-                styles.todoText,
-                item.isDone && { textDecorationLine: "line-through" }
-              ]}>
-              {item.task}</Text>
-          </View>
-          <TouchableOpacity 
-            onPress={() => {
-              alert('Deleted' + item.id );
-            }}>
-              <Ionicons name="trash" size={24} color={'#ff3333'}/>
-          </TouchableOpacity>
-        </View>
-      )}/>
+      <FlatList 
+        data={todos} 
+        keyExtractor={(item) => item.id.toString()} 
+        renderItem={({item}) => (
+          <ToDoItem todo={item} />
+        )}
+      />
 
       <KeyboardAvoidingView style={styles.footer} behavior='padding' keyboardVerticalOffset={10}>
-        <TextInput placeholder="Add a new task..."/>
-        <TouchableOpacity style={styles.addButton} onPress={() => {}}>
+        <TextInput placeholder="Add a new task..."
+          value={todoText } 
+          onChangeText={(text) => setTodoText(text)} 
+          style={styles.newTodoInput}/>
+        <TouchableOpacity style={styles.addButton} onPress={() => { addTodo(); alert(todoText); }}>
           <Ionicons name="add" size={24} color={'#333'}/>
         </TouchableOpacity>
       </KeyboardAvoidingView>
@@ -58,6 +80,33 @@ export default function Index() {
   );
 }
 
+// --- AQUÍ VA TO DO ITEM (afuera del return , pq este era el error que tenía...) ---
+const ToDoItem = ({todo} : {todo: ToDoType}) => (
+  <View style={styles.todoContainer}>
+    <View style={styles.todoInfoContainer}>
+      <Checkbox 
+        value={todo.isDone} 
+        color={todo.isDone ? '#98e0f7ff' : undefined}
+      />
+      <Text 
+        style={[
+          styles.todoText,
+          todo.isDone && { textDecorationLine: "line-through" }
+        ]}
+      >
+        {todo.task}
+      </Text>
+    </View>
+
+    <TouchableOpacity 
+      onPress={() => {
+        alert('Deleted' + todo.id );
+      }}
+    >
+      <Ionicons name="trash" size={24} color={'#ff3333'}/>
+    </TouchableOpacity>
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
