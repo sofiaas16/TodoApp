@@ -48,7 +48,7 @@ export default function Index() {
         </View>
       )}/>
 
-      <KeyboardAvoidingView style={styles.footer} behavior='padding'>
+      <KeyboardAvoidingView style={styles.footer} behavior='padding' keyboardVerticalOffset={10}>
         <TextInput placeholder="Add a new task..."/>
         <TouchableOpacity style={styles.addButton} onPress={() => {}}>
           <Ionicons name="add" size={24} color={'#333'}/>
