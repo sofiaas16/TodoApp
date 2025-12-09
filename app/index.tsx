@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Checkbox } from 'expo-checkbox';
 import { FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -29,6 +30,7 @@ export default function Index() {
 
       <FlatList data={todoData} keyExtractor={(item) => item.id.toString()} renderItem={({item}) =>(
         <View>
+          <Checkbox value={item.isDone}/>
           <Text>{item.task}</Text>
         </View>
       )}/>
@@ -55,9 +57,12 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 10,
     gap: 10,
+    marginBottom: 20
   },
 
   searchInput: {
     flex: 1,
+    fontSize: 16,
+    color: '#333',
   } 
 });
