@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Checkbox } from 'expo-checkbox';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   StyleSheet,
   Text,
@@ -27,18 +29,38 @@ export default function Index() {
     { id: 4, task: "Write code", isDone: true },
     { id: 5, task: "Exercise", isDone: false },
   ];
-
-    const [todos, setTodos] = useState<ToDoType[]>(todoData);
+  
+    const [todos, setTodos] = useState<ToDoType[]>([]);
     const [todoText, setTodoText] = useState<string>('');
-    const addTodo = () => {
+
+    useEffect(() => {
+      const getTodos = async () => {
+        try {
+          const todos = await AsyncStorage.getItem('my-todo');
+          if (todos !== null) {
+            setTodos(JSON.parse(todos));
+          }
+        } catch (error) {
+          console.error('Error loading todos:', error);
+        }
+      };
+      getTodos();
+    }, []);
+
+    const addTodo = async () => {
+      try{
       const newTodo = {
         id: Math.random(),
         task: todoText,
         isDone: false,
       };
-
       setTodos([...todos, newTodo]);
+      await AsyncStorage.setItem('my-todo', JSON.stringify([...todos, newTodo]));
       setTodoText('');
+      Keyboard.dismiss();
+      } catch (error){
+        console.error('Error saving todo:', error);
+      }
     };
         
   return (
@@ -60,7 +82,7 @@ export default function Index() {
       </View>
 
       <FlatList 
-        data={todos} 
+        data={[...todos].reverse()} 
         keyExtractor={(item) => item.id.toString()} 
         renderItem={({item}) => (
           <ToDoItem todo={item} />
@@ -71,7 +93,9 @@ export default function Index() {
         <TextInput placeholder="Add a new task..."
           value={todoText } 
           onChangeText={(text) => setTodoText(text)} 
-          style={styles.newTodoInput}/>
+          style={styles.newTodoInput}
+          autoCorrect={false}
+          />
         <TouchableOpacity style={styles.addButton} onPress={() => { addTodo(); alert(todoText); }}>
           <Ionicons name="add" size={24} color={'#333'}/>
         </TouchableOpacity>
