@@ -63,6 +63,15 @@ export default function Index() {
       }
     };
         
+    const deleteTodo = async (id: number) => {
+      try {
+        const updatedTodos = todos.filter((todo) => todo.id !== id);
+        await AsyncStorage.setItem('my-todo', JSON.stringify(updatedTodos));
+        setTodos(updatedTodos);
+      } catch (error) {
+        console.error('Error deleting todo:', error);
+      }
+    };
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -85,7 +94,8 @@ export default function Index() {
         data={[...todos].reverse()} 
         keyExtractor={(item) => item.id.toString()} 
         renderItem={({item}) => (
-          <ToDoItem todo={item} />
+          <ToDoItem todo={item} 
+          deleteTodo={deleteTodo}/>
         )}
       />
 
@@ -105,7 +115,7 @@ export default function Index() {
 }
 
 // --- AQUÍ VA TO DO ITEM (afuera del return , pq este era el error que tenía...) ---
-const ToDoItem = ({todo} : {todo: ToDoType}) => (
+const ToDoItem = ({todo, deleteTodo} : {todo: ToDoType, deleteTodo:(id: number) => void}) => (
   <View style={styles.todoContainer}>
     <View style={styles.todoInfoContainer}>
       <Checkbox 
@@ -124,6 +134,7 @@ const ToDoItem = ({todo} : {todo: ToDoType}) => (
 
     <TouchableOpacity 
       onPress={() => {
+        deleteTodo(todo.id);
         alert('Deleted' + todo.id );
       }}
     >
