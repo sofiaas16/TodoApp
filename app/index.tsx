@@ -31,7 +31,9 @@ export default function Index() {
   ];
   
     const [todos, setTodos] = useState<ToDoType[]>([]);
+    const [oldTodos, setOldTodos] = useState<ToDoType[]>([]);
     const [todoText, setTodoText] = useState<string>('');
+    const [searchQuery, setSearchQuery] = useState<string>('');
 
     useEffect(() => {
       const getTodos = async () => {
@@ -39,6 +41,7 @@ export default function Index() {
           const todos = await AsyncStorage.getItem('my-todo');
           if (todos !== null) {
             setTodos(JSON.parse(todos));
+            setOldTodos(JSON.parse(todos));
           }
         } catch (error) {
           console.error('Error loading todos:', error);
@@ -55,6 +58,7 @@ export default function Index() {
         isDone: false,
       };
       setTodos([...todos, newTodo]);
+      setOldTodos([...todos, newTodo]);
       await AsyncStorage.setItem('my-todo', JSON.stringify([...todos, newTodo]));
       setTodoText('');
       Keyboard.dismiss();
@@ -72,11 +76,42 @@ export default function Index() {
         console.error('Error deleting todo:', error);
       }
     };
+
+    const handleDone = async (id:number) => {
+      try {
+        const updatedTodos = todos.map((todo) => {
+          if (todo.id === id) {
+            todo.isDone = !todo.isDone;
+          } 
+          return todo;
+        });
+        await AsyncStorage.setItem('my-todo', JSON.stringify(updatedTodos));
+        setTodos(updatedTodos);
+      } catch (error) {
+        console.error('Error updating todo:', error);
+      }
+    };
+
+    const onSearch = (query: string) => {
+      if (query === '') {
+        setTodos(oldTodos);
+      } else {
+        const filteredTodos = todos.filter((todo) =>
+          todo.task.toLowerCase().includes(query.toLowerCase())
+        );
+        setTodos(filteredTodos);
+      }
+    };
+
+    useEffect(() => {
+      onSearch(searchQuery);
+    }, [searchQuery]);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => {alert('Clicked!')}}>
-        <Ionicons name="menu" size={34} color={'#fff'}/>
+        <Ionicons name="menu" size={34} color={'#000000ff'}/>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => {}}>
@@ -87,7 +122,11 @@ export default function Index() {
       
       <View style={styles.searchBar}>
         <Ionicons name="search" size={24} color={'#333'}/>
-        <TextInput placeholder="Search tasks..." style={styles.searchInput}/>
+        <TextInput 
+        placeholder="Search tasks..." 
+        value ={searchQuery} 
+        onChangeText={(text) => setSearchQuery(text)}
+        style={styles.searchInput}/>
       </View>
 
       <FlatList 
@@ -95,7 +134,7 @@ export default function Index() {
         keyExtractor={(item) => item.id.toString()} 
         renderItem={({item}) => (
           <ToDoItem todo={item} 
-          deleteTodo={deleteTodo}/>
+          deleteTodo={deleteTodo} handleTodo={handleDone}/>
         )}
       />
 
@@ -115,11 +154,17 @@ export default function Index() {
 }
 
 // --- AQUÍ VA TO DO ITEM (afuera del return , pq este era el error que tenía...) ---
-const ToDoItem = ({todo, deleteTodo} : {todo: ToDoType, deleteTodo:(id: number) => void}) => (
+const ToDoItem = ({todo, deleteTodo, handleTodo} : 
+  {todo: ToDoType, 
+  deleteTodo:(id: number) => void;
+  handleTodo:(id: number) => void;
+  
+}) => (
   <View style={styles.todoContainer}>
     <View style={styles.todoInfoContainer}>
       <Checkbox 
         value={todo.isDone} 
+        onValueChange={() => handleTodo(todo.id)} 
         color={todo.isDone ? '#98e0f7ff' : undefined}
       />
       <Text 
