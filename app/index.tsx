@@ -115,7 +115,7 @@ export default function Index() {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => {}}>
-        <Image source={{uri: 'https://i.pinimg.com/736x/55/7a/e0/557ae0b2ce5b5278f8a1c7fdf9a34cf7.jpg'}} style={{width: 40, height: 40, borderRadius: 20}}/>
+        <Image source={{uri: 'https://i.pinimg.com/736x/63/e5/b4/63e5b42462ab3970a14cbc13efc6bfef.jpg'}} style={{width: 40, height: 40, borderRadius: 20}}/>
         </TouchableOpacity>
       </View>
       
